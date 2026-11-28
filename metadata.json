@@ -1,0 +1,6 @@
+{
+  "name": "PinkTech Electronics",
+  "description": "Smart Technology. Better Living. Premium electronics e-commerce platform specializing in TVs, radios, home theatres, soundbars, and smart audio devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
