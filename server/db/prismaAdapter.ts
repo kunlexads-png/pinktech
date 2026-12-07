@@ -18,21 +18,32 @@ import {
   WebsiteContent,
 } from '../types.js';
 import { SEED_CATEGORIES, SEED_PRODUCTS, SEED_DISCOUNTS } from '../seedData.js';
+import 'dotenv/config';
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
 
-let cachedPrismaClient: any = null;
-async function loadPrismaInstance() {
+let cachedPrismaClient: PrismaClient | null = null;
+
+function loadPrismaInstance(): PrismaClient | null {
   if (cachedPrismaClient) return cachedPrismaClient;
-  try {
-    // Dynamic import to allow compilation and boot even before npx prisma generate
-    const mod = await (Function('return import("@prisma/client")')() as Promise<any>);
-    if (mod && mod.PrismaClient) {
-      cachedPrismaClient = new mod.PrismaClient();
-      return cachedPrismaClient;
-    }
-  } catch (e) {
-    // Graceful fallback
+
+  const connectionString = process.env.DATABASE_URL;
+
+  if (!connectionString) {
+    console.error('DATABASE_URL is missing. Cannot initialize PostgreSQL.');
+    return null;
   }
-  return null;
+
+  try {
+    const adapter = new PrismaPg({ connectionString });
+
+    cachedPrismaClient = new PrismaClient({ adapter });
+
+    return cachedPrismaClient;
+  } catch (error) {
+    console.error('Failed to initialize Prisma PostgreSQL client:', error);
+    return null;
+  }
 }
 
 export class PrismaPostgresDatabaseService implements IDatabaseService {
@@ -41,10 +52,8 @@ export class PrismaPostgresDatabaseService implements IDatabaseService {
   private isConnected = false;
 
   constructor() {
-    loadPrismaInstance().then(client => {
-      this.prisma = client;
-    });
-  }
+  this.prisma = loadPrismaInstance();
+}
 
   private async getClient() {
     if (!this.prisma) {
