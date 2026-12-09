@@ -130,11 +130,11 @@ router.post('/login', async (req, res) => {
     }
 
     // Update lastLogin for administrator
-    const now = new Date().toISOString();
-    if (user.role === 'admin') {
-      await db.updateUser(user.id, { lastLogin: now });
-      user.lastLogin = now;
-      await db.logAdminActivity({
+    // Update lastLogin for administrator
+const now = new Date().toISOString();
+if (user.role === 'admin') {
+  user.lastLogin = now;
+  await db.logAdminActivity({
         adminId: user.id,
         adminName: user.name,
         action: 'ADMIN_LOGIN',
