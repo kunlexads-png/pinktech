@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "https://pinktech-uavl.onrender.com/api/$1"
+    }
+  ]
+}
