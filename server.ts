@@ -41,7 +41,7 @@ app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/contact', contactRoutes);
 
 // Public Website Content Endpoint (for homepage banners & contact info)
-import { getDB } from './server/db/index.js';
+import { dbManager, getDB } from './server/db/index.ts';
 app.get('/api/website-content', async (_req, res) => {
   try {
     const db = getDB();
@@ -65,7 +65,8 @@ app.get('/api/health', (_req, res) => {
 // Vite Integration (Dev middleware in dev, static files in production)
 async function setupVite() {
   const isProduction = process.env.NODE_ENV === 'production';
-
+await dbManager.waitUntilReady();
+console.log('[PinkTech] Database initialization completed.');
   if (!isProduction) {
     const { createServer } = await import('vite');
     const vite = await createServer({
@@ -90,4 +91,5 @@ async function setupVite() {
 
 setupVite().catch(err => {
   console.error('Failed to start server:', err);
+  process.exit(1);
 });

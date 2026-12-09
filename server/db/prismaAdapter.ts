@@ -149,8 +149,12 @@ export class PrismaPostgresDatabaseService implements IDatabaseService {
           });
         }
       }
-    } catch (err) {
-      console.warn('Prisma seed notice:', (err as Error).message);
+        } catch (err) {
+      console.error(
+        '[Prisma] Database seeding failed:',
+        (err as Error).message
+      );
+      throw err;
     }
   }
 
