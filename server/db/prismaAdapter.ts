@@ -175,6 +175,9 @@ export class PrismaPostgresDatabaseService implements IDatabaseService {
         role: userData.role,
         adminSlot: userData.adminSlot,
         isVerified: userData.isVerified,
+        emailVerificationTokenHash: userData.emailVerificationTokenHash ?? null,
+        emailVerificationExpiresAt: userData.emailVerificationExpiresAt ?? null,
+        emailVerificationSentAt: userData.emailVerificationSentAt ?? null,
       },
     });
     return {

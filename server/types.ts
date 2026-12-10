@@ -9,6 +9,9 @@ export interface User {
   role: Role;
   adminSlot?: 1 | 2 | null;
   isVerified: boolean;
+  emailVerificationTokenHash?: string | null;
+emailVerificationExpiresAt?: Date | string | null;
+emailVerificationSentAt?: Date | string | null;
   isSuspended?: boolean;
   lastLogin?: string;
   mustChangePassword?: boolean;

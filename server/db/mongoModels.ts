@@ -9,6 +9,9 @@ export interface IUserDocument extends Document {
   role: 'customer' | 'admin';
   adminSlot?: 1 | 2 | null;
   isVerified: boolean;
+  emailVerificationTokenHash?: string | null;
+emailVerificationExpiresAt?: Date | null;
+emailVerificationSentAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +25,9 @@ const UserSchema = new Schema<IUserDocument>(
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
     adminSlot: { type: Number, enum: [1, 2, null], default: null },
     isVerified: { type: Boolean, default: false },
+    emailVerificationTokenHash: { type: String, default: null },
+emailVerificationExpiresAt: { type: Date, default: null },
+emailVerificationSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

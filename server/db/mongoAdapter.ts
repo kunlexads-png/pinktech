@@ -134,6 +134,9 @@ export class MongoDatabaseService implements IDatabaseService {
       role: doc.role,
       adminSlot: doc.adminSlot,
       isVerified: doc.isVerified,
+      emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
+      emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
+      emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
       createdAt: doc.createdAt.toISOString(),
       updatedAt: doc.updatedAt.toISOString(),
     };
@@ -209,7 +212,10 @@ export class MongoDatabaseService implements IDatabaseService {
       passwordHash: doc.passwordHash,
       role: doc.role,
       adminSlot: doc.adminSlot,
-      isVerified: doc.isVerified,
+            isVerified: doc.isVerified,
+      emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
+      emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
+      emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
       createdAt: (doc as any).createdAt?.toISOString?.() || new Date().toISOString(),
       updatedAt: (doc as any).updatedAt?.toISOString?.() || new Date().toISOString(),
     };
