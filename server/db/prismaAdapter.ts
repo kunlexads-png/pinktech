@@ -210,9 +210,24 @@ export class PrismaPostgresDatabaseService implements IDatabaseService {
   async countAdmins(): Promise<number> {
     return this.prisma.user.count({ where: { role: 'admin' } });
   }
-
   async listUsers(): Promise<User[]> {
-    const list = await this.prisma.user.findMany({ select: { id: true, name: true, email: true, phone: true, role: true, adminSlot: true, isVerified: true, createdAt: true, updatedAt: true } });
+    const list = await this.prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        adminSlot: true,
+        isVerified: true,
+        emailVerificationTokenHash: true,
+        emailVerificationExpiresAt: true,
+        emailVerificationSentAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
     return list.map((u: any) => ({
       ...u,
       passwordHash: '',
@@ -220,6 +235,7 @@ export class PrismaPostgresDatabaseService implements IDatabaseService {
       updatedAt: u.updatedAt.toISOString(),
     }));
   }
+
 
   async updateUser(id: string, updates: Partial<User>): Promise<User | null> {
     const u = await this.prisma.user.update({

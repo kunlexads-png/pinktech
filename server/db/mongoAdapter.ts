@@ -142,10 +142,11 @@ export class MongoDatabaseService implements IDatabaseService {
     };
   }
 
-  async getUserById(id: string): Promise<User | null> {
+    async getUserById(id: string): Promise<User | null> {
     await this.connect();
     const doc = await MongoUserModel.findById(id).lean();
     if (!doc) return null;
+
     return {
       id: doc._id.toString(),
       name: doc.name,
@@ -155,15 +156,22 @@ export class MongoDatabaseService implements IDatabaseService {
       role: doc.role,
       adminSlot: doc.adminSlot,
       isVerified: doc.isVerified,
+      emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
+      emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
+      emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
       createdAt: (doc as any).createdAt?.toISOString?.() || new Date().toISOString(),
       updatedAt: (doc as any).updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   }
 
-  async getUserByEmail(email: string): Promise<User | null> {
+    async getUserByEmail(email: string): Promise<User | null> {
     await this.connect();
-    const doc = await MongoUserModel.findOne({ email: email.trim().toLowerCase() }).lean();
+    const doc = await MongoUserModel.findOne({
+      email: email.trim().toLowerCase(),
+    }).lean();
+
     if (!doc) return null;
+
     return {
       id: doc._id.toString(),
       name: doc.name,
@@ -173,6 +181,9 @@ export class MongoDatabaseService implements IDatabaseService {
       role: doc.role,
       adminSlot: doc.adminSlot,
       isVerified: doc.isVerified,
+      emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
+      emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
+      emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
       createdAt: (doc as any).createdAt?.toISOString?.() || new Date().toISOString(),
       updatedAt: (doc as any).updatedAt?.toISOString?.() || new Date().toISOString(),
     };
@@ -185,7 +196,11 @@ export class MongoDatabaseService implements IDatabaseService {
 
   async listUsers(): Promise<User[]> {
     await this.connect();
-    const docs = await MongoUserModel.find().select('-passwordHash').lean();
+
+    const docs = await MongoUserModel.find()
+      .select('-passwordHash')
+      .lean();
+
     return docs.map(doc => ({
       id: doc._id.toString(),
       name: doc.name,
@@ -195,15 +210,26 @@ export class MongoDatabaseService implements IDatabaseService {
       role: doc.role,
       adminSlot: doc.adminSlot,
       isVerified: doc.isVerified,
+      emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
+      emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
+      emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
       createdAt: (doc as any).createdAt?.toISOString?.() || new Date().toISOString(),
       updatedAt: (doc as any).updatedAt?.toISOString?.() || new Date().toISOString(),
     }));
   }
 
-  async updateUser(id: string, updates: Partial<User>): Promise<User | null> {
+
+    async updateUser(id: string, updates: Partial<User>): Promise<User | null> {
     await this.connect();
-    const doc = await MongoUserModel.findByIdAndUpdate(id, updates, { new: true }).lean();
+
+    const doc = await MongoUserModel.findByIdAndUpdate(
+      id,
+      updates,
+      { new: true }
+    ).lean();
+
     if (!doc) return null;
+
     return {
       id: doc._id.toString(),
       name: doc.name,
@@ -212,7 +238,7 @@ export class MongoDatabaseService implements IDatabaseService {
       passwordHash: doc.passwordHash,
       role: doc.role,
       adminSlot: doc.adminSlot,
-            isVerified: doc.isVerified,
+      isVerified: doc.isVerified,
       emailVerificationTokenHash: doc.emailVerificationTokenHash ?? null,
       emailVerificationExpiresAt: doc.emailVerificationExpiresAt ?? null,
       emailVerificationSentAt: doc.emailVerificationSentAt ?? null,
@@ -220,7 +246,6 @@ export class MongoDatabaseService implements IDatabaseService {
       updatedAt: (doc as any).updatedAt?.toISOString?.() || new Date().toISOString(),
     };
   }
-
   // Products
   async getProducts(filter?: ProductFilter): Promise<Product[]> {
     await this.connect();
